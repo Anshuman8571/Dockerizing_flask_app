@@ -1,0 +1,45 @@
+services:
+  mysql:
+    image: mysql:8
+    container_name: mysql_container
+    restart: always
+    environment: 
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: mydb
+      MYSQL_USER: myuser
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports: 
+      - "3307:3306"
+    env_file:
+      - .env
+  
+  flask_app:
+    build: 
+      context: ./
+      dockerfile: Dockerfile
+    container_name: flask_container
+    restart: always
+    depends_on: 
+      - mysql
+    environment:
+      DB_HOST: mysql
+      DB_USER: myuser
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: mydb
+    ports:
+      - "5132:5000" ## app.py is running on 5000 port so these both should be same
+    env_file:
+      - .env
+
+  nginx:
+    build:
+      context: .
+      dockerfile: Dockerfile-nginx
+    container_name: nginx_container
+    restart: always
+    depends_on:
+      - flask_app
+    ports: 
+      - "81:80"
+    env_file:
+      - .env
